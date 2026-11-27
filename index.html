@@ -855,6 +855,76 @@ footer > div {
     bottom:clamp(16px,4vh,34px) !important;
   }
 }
+
+<style id="ea-responsive-standard">
+/* STANDARD RESPONSIVE LAYOUT */
+:root {
+    --design-width: 430px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    margin: 0;
+}
+
+/* CENTER MAIN SECTIONS */
+#hero,
+#rsvp,
+#upload,
+#gallery,
+footer {
+    width: 100%;
+    max-width: var(--design-width);
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* RESPONSIVE IMAGES */
+img,
+video,
+iframe {
+    max-width: 100%;
+}
+
+/* RESPONSIVE FORM ELEMENTS */
+input,
+textarea,
+select,
+button {
+    max-width: 100%;
+}
+
+/* DESKTOP VIEW */
+@media (min-width: 760px) {
+    body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+/* SMALL PHONE VIEW */
+@media (max-width: 350px) {
+    #hero,
+    #rsvp,
+    #upload,
+    #gallery,
+    footer {
+        width: 100%;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
 </style>
 
 </head>
@@ -1426,7 +1496,7 @@ footer > div {
 
             const submitBtn = document.getElementById('submitBtn');
             submitBtn.disabled = true;
-            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Sedang Hantar ke Telegram...</span>`;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Sedang Hantar</span>`;
 
             let uploadPromises = Array.from(files).map(file => {
                 const formData = new FormData();
@@ -1464,7 +1534,7 @@ footer > div {
                                 }
                             });
                     } else {
-                        throw new Error('Gagal hantar ke Telegram API');
+                        throw new Error('Gagal hantar');
                     }
                 });
             });
@@ -1474,14 +1544,14 @@ footer > div {
                 document.getElementById('previewContainer').classList.add('hidden');
                 document.getElementById('uploadPrompt').classList.remove('hidden');
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i><span>Muat Naik Ke Galeri Awam</span>`;
+                submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i><span>Muat Naik Ke Galeri</span>`;
                 showToast('Gambar berjaya dimuat naik & dikemas kini!');
                 document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
             }).catch(error => {
                 console.error("Error uploading: ", error);
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i><span>Muat Naik Ke Galeri Awam</span>`;
-                showToast('Gagal memuat naik gambar. Sila semak Token Telegram anda.');
+                showToast('Gagal memuat naik gambar');
             });
         }
 
@@ -1513,6 +1583,25 @@ footer > div {
             });
         }
 
+        function formatDateTime(timestamp) {
+          if (!timestamp) return 'Memuatkan tarikh...';
+
+          const date = timestamp.toDate
+               ? timestamp.toDate()
+               : new Date(timestamp);
+
+          return date.toLocaleString('ms-MY', {
+               day: '2-digit',
+               month: 'short',
+               year: 'numeric',
+               hour: '2-digit',
+               minute: '2-digit',
+               hour12: true,
+               timeZone: 'Asia/Kuala_Lumpur'
+    	   });
+	}
+
+
         // Fungsi untuk kumpul gambar mengikut nama penghantar
         function renderGallery() {
             const grid = document.getElementById('galleryGrid');
@@ -1529,7 +1618,7 @@ footer > div {
                 name: userName,
                 category: photo.category || 'Tetamu',
                 message: photo.message || '',
-                timestamp: photo.timestamp || 'Baru sahaja',
+                timestamp: formatDateTime(photo.createdAt),
                 items: [] // Simpan senarai gambar & id untuk nama ni
             };
         }
