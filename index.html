@@ -1897,7 +1897,7 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
             <!-- Borang yang disokong: Atribut 'multiple' ditambah supaya boleh pilih banyak fail serentak -->
             <form id="uploadForm" class="space-y-6" onsubmit="uploadToTelegram(event)">
                 <div id="dropZone" class="border-2 border-dashed border-blush-300 rounded-2xl p-8 text-center bg-blush-50/50 hover:bg-blush-50 transition cursor-pointer relative group">
-                    <input type="file" id="fileInput" accept="image/*" multiple required class="hidden">
+                    <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
                     <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
                     
                     <div id="uploadPrompt" class="space-y-3">
@@ -1910,6 +1910,7 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
                     </div>
 
                     <div id="previewContainer" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2"></div>
+                    <p id="previewHelp" class="hidden mt-3 text-xs text-dusty-500">Tekan “Tambah gambar” untuk pilih lagi, atau tekan ✕ pada gambar untuk buang sebelum hantar.</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2985,6 +2986,236 @@ nav.sticky::before {
   }
 }
 </style>
+
+
+<style id="ea-upload-preview-controls">
+  #previewContainer .ea-preview-tile { position: relative; min-width: 0; }
+  #previewContainer .ea-preview-tile img { display:block; width:100%; height:100%; object-fit:cover; }
+  #previewContainer .ea-remove-photo { position:absolute; top:6px; right:6px; z-index:2; width:30px; height:30px; border:2px solid #fff; border-radius:999px; background:#650d20; color:#fff; font-weight:700; line-height:1; box-shadow:0 2px 8px #0003; }
+  #eaAddMorePhotos { grid-column:1 / -1; width:100%; border:1px dashed #b97889; border-radius:12px; padding:10px 12px; color:#650d20; background:#fffaf7; font-size:12px; font-weight:700; }
+</style>
+<script id="ea-upload-camera-gallery-fix">
+(() => {
+  const fileList = [];
+  let selectedUploadFiles = fileList;
+  const byId = id => document.getElementById(id);
+
+  function syncFileInput() {
+    const input = byId('fileInput');
+    if (!input) return;
+    try {
+      const transfer = new DataTransfer();
+      selectedUploadFiles.forEach(file => transfer.items.add(file));
+      input.files = transfer.files;
+    } catch (error) {
+      console.warn('Tidak dapat menyelaraskan senarai fail dalam browser ini:', error);
+    }
+  }
+
+  function renderSelectedPhotos() {
+    const preview = byId('previewContainer');
+    const prompt = byId('uploadPrompt');
+    const help = byId('previewHelp');
+    if (!preview || !prompt) return;
+    preview.innerHTML = '';
+    if (!selectedUploadFiles.length) {
+      preview.classList.add('hidden');
+      prompt.classList.remove('hidden');
+      if (help) help.classList.add('hidden');
+      return;
+    }
+    preview.classList.remove('hidden');
+    prompt.classList.add('hidden');
+    if (help) {
+      help.textContent = `${selectedUploadFiles.length} gambar dipilih. Tekan “Tambah gambar” untuk pilih lagi, atau tekan ✕ pada gambar untuk buang sebelum hantar.`;
+      help.classList.remove('hidden');
+    }
+
+    selectedUploadFiles.forEach((file, index) => {
+      const tile = document.createElement('div');
+      tile.className = 'ea-preview-tile aspect-square rounded-xl overflow-hidden border border-blush-200 shadow-sm bg-white';
+      const img = document.createElement('img');
+      img.alt = `Pratonton gambar ${index + 1}`;
+      img.src = URL.createObjectURL(file);
+      img.onload = () => URL.revokeObjectURL(img.src);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ea-remove-photo';
+      remove.setAttribute('aria-label', `Buang gambar ${index + 1}`);
+      remove.title = 'Buang gambar ini';
+      remove.textContent = '×';
+      remove.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        selectedUploadFiles.splice(index, 1);
+        syncFileInput();
+        renderSelectedPhotos();
+      });
+      tile.append(img, remove);
+      preview.appendChild(tile);
+    });
+
+    const addMore = document.createElement('button');
+    addMore.type = 'button';
+    addMore.id = 'eaAddMorePhotos';
+    addMore.innerHTML = '<i class="fa-solid fa-plus"></i> Tambah gambar lagi';
+    addMore.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      openPhotoSourceChooser();
+    });
+    preview.appendChild(addMore);
+  }
+
+  function addSelectedPhotos(files) {
+    const incoming = Array.from(files || []).filter(file => file && file.type && file.type.startsWith('image/'));
+    if (!incoming.length) return;
+    incoming.forEach(file => selectedUploadFiles.push(file));
+    syncFileInput();
+    renderSelectedPhotos();
+  }
+
+  function openPhotoSourceChooser() {
+    const modal = byId('photoSourceModal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  function closePhotoSourceChooser() {
+    const modal = byId('photoSourceModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  // Override the previous initializer: the previous version relied on this setup but did not
+  // consistently initialize the photo chooser on the published page.
+  window.setupEventListeners = function () {
+    const dropZone = byId('dropZone');
+    const galleryInput = byId('fileInput');
+    const cameraInput = byId('cameraInput');
+    const modal = byId('photoSourceModal');
+    if (!dropZone || !galleryInput || !cameraInput || !modal) {
+      console.error('Komponen upload gambar tidak lengkap.');
+      return;
+    }
+
+    dropZone.addEventListener('click', event => {
+      if (event.target.closest('button')) return;
+      openPhotoSourceChooser();
+    });
+    byId('chooseGalleryBtn')?.addEventListener('click', () => {
+      closePhotoSourceChooser();
+      galleryInput.click();
+    });
+    byId('openCameraBtn')?.addEventListener('click', () => {
+      closePhotoSourceChooser();
+      cameraInput.click();
+    });
+    byId('closePhotoSourceBtn')?.addEventListener('click', closePhotoSourceChooser);
+    modal.addEventListener('click', event => {
+      if (event.target === modal) closePhotoSourceChooser();
+    });
+    galleryInput.addEventListener('change', () => {
+      addSelectedPhotos(galleryInput.files);
+      syncFileInput();
+      galleryInput.value = '';
+    });
+    cameraInput.addEventListener('change', () => {
+      addSelectedPhotos(cameraInput.files);
+      cameraInput.value = '';
+    });
+
+    dropZone.addEventListener('dragover', event => {
+      event.preventDefault();
+      dropZone.classList.add('ring-2', 'ring-blush-300');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('ring-2', 'ring-blush-300'));
+    dropZone.addEventListener('drop', event => {
+      event.preventDefault();
+      dropZone.classList.remove('ring-2', 'ring-blush-300');
+      addSelectedPhotos(event.dataTransfer?.files);
+    });
+
+    // Prevent duplicate submit listeners if the initializer is called again.
+    const wishForm = byId('rsvpWishForm');
+    if (wishForm && !wishForm.dataset.eaUploadInit) {
+      wishForm.dataset.eaUploadInit = '1';
+      wishForm.addEventListener('submit', handleRsvpSubmit);
+    }
+  };
+
+  // Replace the original submit handler so it uploads only the images still present in preview.
+  window.uploadToTelegram = async function (event) {
+    event.preventDefault();
+    syncFileInput();
+    const files = selectedUploadFiles.slice();
+    if (!files.length) {
+      showToast('Sila pilih sekurang-kurangnya satu gambar!');
+      return;
+    }
+    const guestName = byId('guestName').value.trim();
+    const guestCategory = byId('guestCategory').value;
+    const guestMessage = byId('guestMessage').value.trim();
+    if (!guestName) {
+      showToast('Sila masukkan nama anda / keluarga.');
+      byId('guestName').focus();
+      return;
+    }
+    const submitBtn = byId('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Sedang Hantar...</span>';
+
+    try {
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index];
+        const formData = new FormData();
+        formData.append('chat_id', '5965855949');
+        formData.append('photo', file, file.name || `gambar-${index + 1}.jpg`);
+        formData.append('caption', `Nama: ${guestName}\nKategori: ${guestCategory}\nUcapan: ${guestMessage || 'Momen indah bersama Erna & Aiman!'}\nGambar ${index + 1}/${files.length}`);
+        const response = await fetch('https://api.telegram.org/bot8800942714:AAGYWmKTZqzHQI4PBhkIuvuIGgw9mDmu5g8/sendPhoto', { method: 'POST', body: formData });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.description || `Gagal menghantar gambar ${index + 1}`);
+        const photosArray = result.result.photo || [];
+        const bestPhoto = photosArray[photosArray.length - 1];
+        if (!bestPhoto) throw new Error(`Gambar ${index + 1} tidak diterima Telegram`);
+        const fileResponse = await fetch(`https://api.telegram.org/bot8800942714:AAGYWmKTZqzHQI4PBhkIuvuIGgw9mDmu5g8/getFile?file_id=${encodeURIComponent(bestPhoto.file_id)}`);
+        const fileResult = await fileResponse.json();
+        if (!fileResponse.ok || !fileResult.ok) throw new Error('Gambar diterima tetapi pautan galeri gagal dijana.');
+        const downloadURL = `https://api.telegram.org/file/bot8800942714:AAGYWmKTZqzHQI4PBhkIuvuIGgw9mDmu5g8/${fileResult.result.file_path}`;
+        await db.collection('wedding_photos').add({
+          url: downloadURL,
+          name: guestName,
+          category: guestCategory,
+          message: guestMessage || 'Momen indah bersama Erna & Aiman!',
+          likes: 0,
+          timestamp: 'Baru sahaja',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+      selectedUploadFiles.length = 0;
+      byId('uploadForm').reset();
+      syncFileInput();
+      renderSelectedPhotos();
+      showToast(`${files.length} gambar berjaya dimuat naik!`);
+      byId('gallery')?.scrollIntoView({ behavior: 'smooth' });
+    } catch (error) {
+      console.error('Ralat muat naik gambar:', error);
+      showToast(error.message || 'Gagal memuat naik gambar. Sila cuba lagi.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><span>Muat Naik Ke Galeri Awam</span>';
+    }
+  };
+
+  // Initialize after the page markup has loaded.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => window.setupEventListeners(), { once: true });
+  } else {
+    window.setupEventListeners();
+  }
+})();
+</script>
 
 </body>
 </html>
