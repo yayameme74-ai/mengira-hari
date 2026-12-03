@@ -2317,83 +2317,8 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
             });
         }
 
-        async function uploadToTelegram(event) {
-            event.preventDefault();
-            
-            const token = "8800942714:AAGYWmKTZqzHQI4PBhkIuvuIGgw9mDmu5g8"; 
-            const chatId = "5965855949";
-            
-            const guestName = document.getElementById('guestName').value.trim();
-            const guestCategory = document.getElementById('guestCategory').value;
-            const guestMessage = document.getElementById('guestMessage').value.trim();
-            const fileInput = document.getElementById('fileInput');
-            const files = fileInput.files;
-
-            if (files.length === 0) {
-                showToast('Sila pilih sekurang-kurangnya satu gambar!');
-                return;
-            }
-
-            const submitBtn = document.getElementById('submitBtn');
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Sedang Hantar</span>`;
-
-            let uploadPromises = Array.from(files).map(file => {
-                const formData = new FormData();
-                formData.append('chat_id', chatId);
-                formData.append('photo', file);
-                formData.append('caption', `Nama: ${guestName}\nKategori: ${guestCategory}\nUcapan: ${guestMessage || 'Momen indah bersama Erna & Aiman!'}`);
-               
-                return fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
-                    method: 'POST',
-                    body: formData
-                })
-                .then(response => response.json())
-                .then(result => {
-                    if (result.ok) {
-                        const photosArray = result.result.photo;
-                        const bestPhoto = photosArray[photosArray.length - 1];
-                        const fileId = bestPhoto.file_id;
-
-                        return fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${fileId}`)
-                            .then(res => res.json())
-                            .then(fileResult => {
-                                if (fileResult.ok) {
-                                    const filePath = fileResult.result.file_path;
-                                    const downloadURL = `https://api.telegram.org/file/bot${token}/${filePath}`;
-
-                                    return db.collection("wedding_photos").add({
-                                        url: downloadURL,
-                                        name: guestName,
-                                        category: guestCategory,
-                                        message: guestMessage || 'Momen indah bersama Erna & Aiman!',
-                                        likes: 0,
-                                        timestamp: 'Baru sahaja',
-                                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                                    });
-                                }
-                            });
-                    } else {
-                        throw new Error('Gagal hantar');
-                    }
-                });
-            });
-
-            Promise.all(uploadPromises).then(() => {
-                document.getElementById('uploadForm').reset();
-                document.getElementById('previewContainer').classList.add('hidden');
-                document.getElementById('uploadPrompt').classList.remove('hidden');
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i><span>Muat Naik Ke Galeri Awam</span>`;
-                showToast('Gambar berjaya dimuat naik & dikemas kini!');
-                document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
-            }).catch(error => {
-                console.error("Error uploading: ", error);
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i><span>Muat Naik Ke Galeri Awam</span>`;
-                showToast('Gagal memuat naik gambar');
-            });
-        }
+        // Legacy uploader removed. The optimized uploader is defined in the final
+        // ea-upload-camera-gallery-fix script and replaces the original handler.
 
         function handleRsvpSubmit(e) {
             e.preventDefault();
@@ -3146,6 +3071,88 @@ nav.sticky::before {
   };
 
   // Replace the original submit handler so it uploads only the images still present in preview.
+  // Optimized uploader: compress images before sending, limit concurrent requests,
+  // update progress, and write each successful Telegram photo into Firestore.
+  const TELEGRAM_BOT_TOKEN = 'bot8800942714:AAGYWmKTZqzHQI4PBhkIuvuIGgw9mDmu5g8';
+  const TELEGRAM_CHAT_ID = '5965855949';
+
+  async function compressPhotoForUpload(file) {
+    // Keep modest dimensions and JPEG quality to reduce mobile upload time/data.
+    const MAX_EDGE = 1800;
+    const QUALITY = 0.78;
+    try {
+      let bitmap;
+      if ('createImageBitmap' in window) {
+        bitmap = await createImageBitmap(file);
+      } else {
+        bitmap = await new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Imej tidak dapat dibaca')); };
+          img.src = url;
+        });
+      }
+      const width = bitmap.width || bitmap.naturalWidth;
+      const height = bitmap.height || bitmap.naturalHeight;
+      const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) throw new Error('Canvas tidak tersedia');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      if (bitmap.close) bitmap.close();
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', QUALITY));
+      if (!blob) throw new Error('Gagal memampatkan gambar');
+      // Do not inflate already-small images.
+      if (blob.size >= file.size) return file;
+      const baseName = (file.name || 'gambar').replace(/\.[^.]+$/, '');
+      return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
+    } catch (error) {
+      console.warn('Gambar dihantar tanpa compression:', error);
+      return file;
+    }
+  }
+
+  async function uploadOnePhoto(file, index, total, guestName, guestCategory, guestMessage) {
+    const uploadFile = await compressPhotoForUpload(file);
+    const formData = new FormData();
+    formData.append('chat_id', TELEGRAM_CHAT_ID);
+    formData.append('photo', uploadFile, uploadFile.name || `gambar-${index + 1}.jpg`);
+    formData.append('caption', `Nama: ${guestName}\nKategori: ${guestCategory}\nUcapan: ${guestMessage || 'Momen indah bersama Erna & Aiman!'}\nGambar ${index + 1}/${total}`);
+
+    const response = await fetch(`https://api.telegram.org/${TELEGRAM_BOT_TOKEN}/sendPhoto`, {
+      method: 'POST', body: formData
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.description || `Telegram gagal menerima gambar ${index + 1}`);
+    const variants = result.result.photo || [];
+    const bestPhoto = variants[variants.length - 1];
+    if (!bestPhoto?.file_id) throw new Error(`Telegram tidak memulangkan ID gambar ${index + 1}`);
+
+    const fileResponse = await fetch(`https://api.telegram.org/${TELEGRAM_BOT_TOKEN}/getFile?file_id=${encodeURIComponent(bestPhoto.file_id)}`);
+    const fileResult = await fileResponse.json();
+    if (!fileResponse.ok || !fileResult.ok || !fileResult.result?.file_path) {
+      throw new Error(`Gambar ${index + 1} diterima Telegram tetapi pautan galeri gagal dijana`);
+    }
+    const downloadURL = `https://api.telegram.org/file/${TELEGRAM_BOT_TOKEN}/${fileResult.result.file_path}`;
+    await db.collection('wedding_photos').add({
+      url: downloadURL,
+      telegramFileId: bestPhoto.file_id,
+      name: guestName,
+      category: guestCategory,
+      message: guestMessage || 'Momen indah bersama Erna & Aiman!',
+      likes: 0,
+      timestamp: 'Baru sahaja',
+      originalSize: file.size,
+      uploadedSize: uploadFile.size,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+
   window.uploadToTelegram = async function (event) {
     event.preventDefault();
     syncFileInput();
@@ -3162,43 +3169,52 @@ nav.sticky::before {
       byId('guestName').focus();
       return;
     }
+
     const submitBtn = byId('submitBtn');
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Sedang Hantar...</span>';
+    let completed = 0;
+    const successful = new Set();
+    const errors = [];
+    const updateProgress = () => {
+      submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Memuat naik ${completed}/${files.length} gambar...</span>`;
+    };
+    updateProgress();
+
+    // Two at a time is faster than serial upload but avoids flooding Telegram/mobile data.
+    let nextIndex = 0;
+    const worker = async () => {
+      while (true) {
+        const index = nextIndex++;
+        if (index >= files.length) return;
+        try {
+          await uploadOnePhoto(files[index], index, files.length, guestName, guestCategory, guestMessage);
+          successful.add(index);
+        } catch (error) {
+          console.error(`Gagal muat naik gambar ${index + 1}:`, error);
+          errors.push(`Gambar ${index + 1}: ${error.message || 'Ralat tidak diketahui'}`);
+        } finally {
+          completed++;
+          updateProgress();
+        }
+      }
+    };
 
     try {
-      for (let index = 0; index < files.length; index++) {
-        const file = files[index];
-        const formData = new FormData();
-        formData.append('chat_id', '5965855949');
-        formData.append('photo', file, file.name || `gambar-${index + 1}.jpg`);
-        formData.append('caption', `Nama: ${guestName}\nKategori: ${guestCategory}\nUcapan: ${guestMessage || 'Momen indah bersama Erna & Aiman!'}\nGambar ${index + 1}/${files.length}`);
-        const response = await fetch('https://api.telegram.org/bot8800942714:AAGYWmKTZqzHQI4PBhkIuvuIGgw9mDmu5g8/sendPhoto', { method: 'POST', body: formData });
-        const result = await response.json();
-        if (!response.ok || !result.ok) throw new Error(result.description || `Gagal menghantar gambar ${index + 1}`);
-        const photosArray = result.result.photo || [];
-        const bestPhoto = photosArray[photosArray.length - 1];
-        if (!bestPhoto) throw new Error(`Gambar ${index + 1} tidak diterima Telegram`);
-        const fileResponse = await fetch(`https://api.telegram.org/bot8800942714:AAGYWmKTZqzHQI4PBhkIuvuIGgw9mDmu5g8/getFile?file_id=${encodeURIComponent(bestPhoto.file_id)}`);
-        const fileResult = await fileResponse.json();
-        if (!fileResponse.ok || !fileResult.ok) throw new Error('Gambar diterima tetapi pautan galeri gagal dijana.');
-        const downloadURL = `https://api.telegram.org/file/bot8800942714:AAGYWmKTZqzHQI4PBhkIuvuIGgw9mDmu5g8/${fileResult.result.file_path}`;
-        await db.collection('wedding_photos').add({
-          url: downloadURL,
-          name: guestName,
-          category: guestCategory,
-          message: guestMessage || 'Momen indah bersama Erna & Aiman!',
-          likes: 0,
-          timestamp: 'Baru sahaja',
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
+      await Promise.all(Array.from({ length: Math.min(2, files.length) }, () => worker()));
+      // Remove only successful uploads so failed items can be retried without re-uploading all.
+      for (let i = selectedUploadFiles.length - 1; i >= 0; i--) {
+        if (successful.has(i)) selectedUploadFiles.splice(i, 1);
       }
-      selectedUploadFiles.length = 0;
-      byId('uploadForm').reset();
       syncFileInput();
       renderSelectedPhotos();
-      showToast(`${files.length} gambar berjaya dimuat naik!`);
-      byId('gallery')?.scrollIntoView({ behavior: 'smooth' });
+      if (errors.length) {
+        showToast(`${successful.size} berjaya, ${errors.length} gagal. Gambar gagal masih dalam senarai untuk cuba lagi.`);
+        console.warn('Ringkasan ralat upload:', errors);
+      } else {
+        byId('uploadForm').reset();
+        showToast(`${successful.size} gambar berjaya dimuat naik ke Telegram dan galeri!`);
+        byId('gallery')?.scrollIntoView({ behavior: 'smooth' });
+      }
     } catch (error) {
       console.error('Ralat muat naik gambar:', error);
       showToast(error.message || 'Gagal memuat naik gambar. Sila cuba lagi.');
