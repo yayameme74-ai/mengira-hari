@@ -2943,5 +2943,48 @@ nav.sticky::before {
 }
 </style>
 
+
+<style id="ea-request-portrait-doa-and-larger-cover">
+/* Page doa: jadikan panel doa segi empat tepat menegak (lebih panjang ke bawah). */
+.prayer-floral-section .prayer-arch-card {
+  box-sizing: border-box !important;
+  width: min(calc(100% - 28px), 620px) !important;
+  max-width: 620px !important;
+  min-height: 740px !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 76px 42px !important;
+  border-radius: 18px !important;
+  overflow: visible !important;
+}
+.prayer-floral-section .prayer-arch-content {
+  width: 100% !important;
+  max-width: 520px !important;
+  margin: auto !important;
+  text-align: center !important;
+}
+@media (max-width: 600px) {
+  .prayer-floral-section .prayer-arch-card {
+    width: calc(100% - 22px) !important;
+    min-height: 690px !important;
+    padding: 76px 22px !important;
+  }
+  .prayer-floral-section .prayer-arch-content { max-width: 100% !important; }
+}
+/* Cover page: scale the EA / Erna & Aiman invitation artwork up by about 10%. */
+#eaOpeningCover .ea-opening-art {
+  max-width: min(min(96vw, 572px), 100%) !important;
+  max-height: calc(100dvh - 100px) !important;
+}
+@media (max-height: 620px) {
+  #eaOpeningCover .ea-opening-art {
+    max-width: min(88vw, 418px) !important;
+    max-height: calc(100dvh - 78px) !important;
+  }
+}
+</style>
+
 </body>
 </html>
