@@ -51,7 +51,7 @@
     <!-- Google Fonts & FontAwesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Parisienne&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Parisienne&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Firebase App (Compat) & Firestore -->
@@ -1885,21 +1885,26 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
         </div>
     </section>
 
-    <!-- Upload Section -->
-    <section id="upload" class="py-12 px-4 max-w-4xl mx-auto w-full z-10 relative">
-        <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-6 md:p-10 shadow-md border border-blush-200">
-            <div class="text-center mb-8">
+    <!-- Upload Section: new maroon + peach rounded template; all original form IDs and handlers retained -->
+    <section id="upload" class="ea-guest-upload-section relative z-10">
+        <div class="ea-guest-upload-heading">
+            <h2>Kongsi Memori Bersama</h2>
+            <div class="ea-guest-heading-ornament" aria-hidden="true"><span></span><b>◇</b><span></span></div>
+        </div>
+
+        <div class="ea-guest-upload-card">
+            <div class="text-center mb-8 ea-guest-upload-intro">
                 <span class="text-blush-400 text-xs font-semibold uppercase tracking-widest">Kenangan Tetamu</span>
-                <h2 class="font-serif-cormorant text-3xl text-rosewood font-bold mt-1">Muat Naik Gambar Majlis</h2>
-                <p class="text-dusty-400 text-xs md:text-sm mt-1">Kongsi moment & foto menarik yang anda ambil sepanjang majlis ini berlangsung.</p>
+                <h3 class="font-serif-cormorant text-3xl text-rosewood font-bold mt-1">Muat Naik Gambar Majlis</h3>
+                <p class="text-dusty-400 text-xs md:text-sm mt-2">Kongsi moment &amp; foto menarik yang anda ambil sepanjang majlis ini berlangsung.</p>
             </div>
 
-            <!-- Borang yang disokong: Atribut 'multiple' ditambah supaya boleh pilih banyak fail serentak -->
+            <!-- Original upload form and IDs preserved for existing JavaScript functionality -->
             <form id="uploadForm" class="space-y-6" onsubmit="uploadToTelegram(event)">
                 <div id="dropZone" class="border-2 border-dashed border-blush-300 rounded-2xl p-8 text-center bg-blush-50/50 hover:bg-blush-50 transition cursor-pointer relative group">
                     <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
                     <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
-                    
+
                     <div id="uploadPrompt" class="space-y-3">
                         <div class="w-14 h-14 bg-white text-blush-400 rounded-full border border-blush-200 flex items-center justify-center mx-auto text-xl shadow-sm group-hover:scale-105 transition">
                             <i class="fa-solid fa-camera-retro"></i>
@@ -1916,7 +1921,7 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-dusty-500 mb-1">Nama Anda / Keluarga *</label>
-                        <input type="text" id="guestName" required placeholder="Contoh: Sarah & Hafiz" class="w-full px-4 py-3 rounded-xl border border-blush-200 bg-cream text-rosewood text-sm outline-none">
+                        <input type="text" id="guestName" required placeholder="Contoh: Sarah &amp; Hafiz" class="w-full px-4 py-3 rounded-xl border border-blush-200 bg-cream text-rosewood text-sm outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-dusty-500 mb-1">Kategori Gambar</label>
@@ -1924,14 +1929,14 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
                             <option value="Majlis Nikah">Majlis Nikah</option>
                             <option value="Resepsi">Resepsi</option>
                             <option value="Bersama Pengantin">Bersama Pengantin</option>
-                            <option value="Tetamu">Tetamu & Suasana</option>
+                            <option value="Tetamu">Tetamu &amp; Suasana</option>
                         </select>
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-dusty-500 mb-1">Kapsyen Ringkas</label>
-                    <input type="text" id="guestMessage" placeholder="Contoh: Selamat Pengantin Baru Erna & Aiman!" class="w-full px-4 py-3 rounded-xl border border-blush-200 bg-cream text-rosewood text-sm outline-none">
+                    <input type="text" id="guestMessage" placeholder="Contoh: Selamat Pengantin Baru Erna &amp; Aiman!" class="w-full px-4 py-3 rounded-xl border border-blush-200 bg-cream text-rosewood text-sm outline-none">
                 </div>
 
                 <button type="submit" id="submitBtn" class="w-full bg-blush-400 hover:bg-blush-500 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-xs uppercase tracking-wider">
@@ -1942,32 +1947,31 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
         </div>
     </section>
 
-    <!-- Gallery Section -->
-    <section id="gallery" class="py-12 px-4 max-w-6xl mx-auto w-full z-10 relative">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 border-b border-blush-200 pb-4">
-            <div>
-                <span class="text-blush-400 font-semibold text-xs uppercase tracking-widest">Galeri Awam</span>
-                <h2 class="font-serif-cormorant text-3xl text-rosewood font-bold">Kenangan Indah Majlis</h2>
+    <!-- Gallery Section: maroon + peach template -->
+    <section id="gallery" class="gallery-showcase w-full mx-auto z-10 relative">
+        <header class="gallery-title-wrap">
+            <h2>Galeri Kenangan</h2>
+            <div class="gallery-title-ornament" aria-hidden="true"><span></span><b>◆</b><span></span></div>
+        </header>
+        <div class="gallery-panel">
+            <h3 class="gallery-subtitle">Kenangan manis dari lensa anda</h3>
+            <div class="gallery-sub-ornament" aria-hidden="true"><span></span><b>◆</b><span></span></div>
+            <div class="gallery-meta-row">
+                <span><strong id="photoCount">0</strong> gambar dikongsi</span>
+                <span class="gallery-hint">Tekan lama pada gambar untuk paparan besar</span>
             </div>
-            <div class="mt-4 md:mt-0 flex items-center gap-3">
-                <span class="text-xs text-dusty-500"><span id="photoCount" class="font-bold text-blush-500">0</span> gambar dikongsi</span>
+            <div class="gallery-filters">
+                <button onclick="filterPhotos('Semua', this)" class="filter-btn is-active">Semua</button>
+                <button onclick="filterPhotos('Majlis Nikah', this)" class="filter-btn">Majlis Nikah</button>
+                <button onclick="filterPhotos('Resepsi', this)" class="filter-btn">Resepsi</button>
+                <button onclick="filterPhotos('Bersama Pengantin', this)" class="filter-btn">Bersama Pengantin</button>
+                <button onclick="filterPhotos('Tetamu', this)" class="filter-btn">Tetamu</button>
             </div>
-        </div>
-
-        <!-- Filter Buttons -->
-        <div class="flex flex-wrap gap-2 mb-8 text-xs">
-            <button onclick="filterPhotos('Semua')" class="filter-btn bg-blush-400 text-white px-4 py-2 rounded-full font-bold shadow-sm">Semua</button>
-            <button onclick="filterPhotos('Majlis Nikah')" class="filter-btn bg-white text-dusty-500 border border-blush-200 hover:text-blush-500 px-4 py-2 rounded-full font-medium">Majlis Nikah</button>
-            <button onclick="filterPhotos('Resepsi')" class="filter-btn bg-white text-dusty-500 border border-blush-200 hover:text-blush-500 px-4 py-2 rounded-full font-medium">Resepsi</button>
-            <button onclick="filterPhotos('Bersama Pengantin')" class="filter-btn bg-white text-dusty-500 border border-blush-200 hover:text-blush-500 px-4 py-2 rounded-full font-medium">Bersama Pengantin</button>
-            <button onclick="filterPhotos('Tetamu')" class="filter-btn bg-white text-dusty-500 border border-blush-200 hover:text-blush-500 px-4 py-2 rounded-full font-medium">Tetamu</button>
-        </div>
-
-        <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-
-        <div id="emptyGallery" class="hidden text-center py-16 bg-white/95 rounded-2xl border border-dashed border-blush-200">
-            <i class="fa-regular fa-image text-4xl text-blush-300 mb-3"></i>
-            <p class="text-dusty-400 text-sm">Belum ada gambar dalam kategori ini. Jadilah yang pertama muat naik!</p>
+            <div id="galleryGrid" class="gallery-grid"></div>
+            <div id="emptyGallery" class="hidden text-center py-12 bg-white/70 rounded-2xl border border-dashed border-blush-200">
+                <i class="fa-regular fa-image text-3xl text-blush-300 mb-3"></i>
+                <p class="text-dusty-400 text-sm">Belum ada gambar dalam kategori ini. Jadilah yang pertama muat naik!</p>
+            </div>
         </div>
     </section>
 
@@ -2409,7 +2413,12 @@ function formatDateTime(timestamp) {
 
         // Render senarai gambar secara melintang (swipe)
         const imagesHtml = group.items.map((item, idx) => `
-            <div class="w-full flex-shrink-0 relative aspect-square bg-blush-50 cursor-pointer" onclick="openLightbox('${item.id}')">
+            <div class="gallery-photo-slide w-full flex-shrink-0 relative aspect-square bg-blush-50 cursor-zoom-in"
+                 onpointerdown="startGalleryPress(event, '${item.id}')"
+                 onpointerup="cancelGalleryPress()"
+                 onpointerleave="cancelGalleryPress()"
+                 onpointercancel="cancelGalleryPress()"
+                 oncontextmenu="return false;">
                 <img src="${item.url}" class="w-full h-full object-cover">
                 ${isMultiple ? `
                     <span class="absolute top-3 right-3 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">
@@ -2437,14 +2446,9 @@ function formatDateTime(timestamp) {
             <div class="bg-white/95 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition duration-300 border border-blush-200 flex flex-col group">
                 <!-- Header Kad: Nama & Kategori -->
                 <div class="p-3.5 flex items-center justify-between border-b border-blush-100">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-full bg-blush-100 text-blush-500 border border-blush-200 flex items-center justify-center text-xs font-bold">
-                            ${group.name.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-rosewood text-xs">${escapeHtml(group.name)}</h3>
-                            <span class="text-[9px] text-dusty-400">${group.timestamp}</span>
-                        </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="font-bold text-rosewood text-sm truncate">${escapeHtml(group.name)}</h3>
+                        <span class="text-[9px] text-dusty-400">${group.timestamp}</span>
                     </div>
                     <span class="bg-blush-50 text-blush-500 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-blush-200">
                         ${group.category}
@@ -2516,13 +2520,28 @@ function updateDots(sliderElement, groupKey, totalItems) {
                 `).join('');
         }
 
-        function filterPhotos(category) {
+        function filterPhotos(category, button) {
             currentFilter = category;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.className = 'filter-btn bg-white text-dusty-500 border border-blush-200 hover:text-blush-500 px-4 py-2 rounded-full font-medium';
-            });
-            event.target.className = 'filter-btn bg-blush-400 text-white px-4 py-2 rounded-full font-bold shadow-sm';
+            document.querySelectorAll('#gallery .filter-btn').forEach(btn => btn.classList.remove('is-active'));
+            if (button) button.classList.add('is-active');
             renderGallery();
+        }
+
+        // Hold a gallery photo briefly to open the full-size viewer.
+        let galleryPressTimer = null;
+        function startGalleryPress(e, photoId) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            cancelGalleryPress();
+            galleryPressTimer = setTimeout(() => {
+                galleryPressTimer = null;
+                openLightbox(photoId);
+            }, 480);
+        }
+        function cancelGalleryPress() {
+            if (galleryPressTimer) {
+                clearTimeout(galleryPressTimer);
+                galleryPressTimer = null;
+            }
         }
 
         function likePhoto(id, currentLikes) {
@@ -3297,6 +3316,398 @@ nav.sticky::before {
   }
 })();
 </script>
+
+
+
+
+
+
+<style id="gallery-template-full-replacement">
+/* FULL REPLACEMENT: remove the previous gallery's arch, floral overlays and old section framing. */
+#gallery.gallery-showcase {
+  display:block !important;
+  position:relative !important;
+  isolation:isolate !important;
+  overflow:visible !important;
+  width:100% !important;
+  max-width:none !important;
+  margin:0 auto !important;
+  padding:30px clamp(12px,3vw,34px) 46px !important;
+  border:0 !important;
+  border-radius:0 !important;
+  clip-path:none !important;
+  box-shadow:none !important;
+  background:#65001f !important;
+  background-image:linear-gradient(135deg,#730025 0%,#570019 52%,#690020 100%) !important;
+}
+#gallery.gallery-showcase::before,
+#gallery.gallery-showcase::after {
+  content:none !important;
+  display:none !important;
+  background:none !important;
+}
+#gallery.gallery-showcase > * { position:relative; z-index:1; }
+#gallery .gallery-title-wrap { text-align:center; margin:0 auto 22px !important; padding:0 !important; border:0 !important; }
+#gallery .gallery-title-wrap h2 {
+  margin:0 !important; padding:0 !important; color:#fff8f1 !important;
+  font-family:'Great Vibes','Cormorant Garamond',cursive !important;
+  font-size:clamp(2.55rem,6vw,4.5rem) !important; line-height:1.08 !important;
+  font-weight:400 !important; text-shadow:none !important;
+}
+#gallery .gallery-title-ornament,
+#gallery .gallery-sub-ornament { display:flex !important; align-items:center; justify-content:center; gap:9px; margin:12px auto 0 !important; }
+#gallery .gallery-title-ornament span { width:min(18vw,150px); height:1px; background:#fff0e7; }
+#gallery .gallery-title-ornament b { color:#fff0e7; font-size:20px; font-weight:400; }
+#gallery .gallery-panel {
+  width:min(100%,1120px) !important; max-width:1120px !important; margin:0 auto !important;
+  padding:clamp(18px,3vw,34px) !important; box-sizing:border-box !important;
+  background:#ffeadf !important; background-image:none !important;
+  border:5px double #702035 !important; border-radius:34px !important;
+  box-shadow:0 12px 28px rgba(30,0,10,.18) !important;
+}
+#gallery .gallery-subtitle {
+  margin:0 !important; text-align:center !important; color:#702035 !important;
+  font-family:'Cormorant Garamond',Georgia,serif !important; font-style:italic !important;
+  font-size:clamp(1.3rem,3vw,2.1rem) !important; line-height:1.25 !important;
+}
+#gallery .gallery-sub-ornament { margin:10px auto 20px !important; gap:8px; }
+#gallery .gallery-sub-ornament span { width:min(14vw,125px); height:1px; background:#873047; }
+#gallery .gallery-sub-ornament b { color:#873047; font-size:14px; font-weight:400; }
+#gallery .gallery-meta-row { display:flex !important; align-items:center; justify-content:space-between; gap:10px; color:#8a6470 !important; font-size:10px !important; margin:0 2px 14px !important; }
+#gallery .gallery-meta-row strong { color:#76233a !important; }
+#gallery .gallery-hint { font-style:italic; text-align:right; }
+#gallery .gallery-filters { display:flex !important; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 20px !important; }
+#gallery .filter-btn {
+  border:1px solid #843047 !important; background:rgba(255,255,255,.38) !important; color:#76233a !important;
+  border-radius:999px !important; padding:8px 15px !important; font:500 11px Georgia,serif !important;
+  box-shadow:none !important; white-space:nowrap;
+}
+#gallery .filter-btn.is-active { background:#7c0929 !important; color:#fff8f1 !important; border-color:#7c0929 !important; box-shadow:0 3px 8px rgba(90,0,25,.15) !important; }
+#gallery .gallery-grid { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:14px !important; align-items:stretch; }
+#gallery .gallery-grid > div {
+  min-width:0 !important; overflow:hidden !important; border:1px solid #ead0c8 !important;
+  border-radius:17px !important; background:rgba(255,255,255,.88) !important;
+  box-shadow:0 4px 12px rgba(92,43,48,.12) !important;
+}
+#gallery .gallery-grid > div > div:first-child {
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  padding:10px 11px !important; min-height:52px !important; gap:7px !important;
+  border-bottom:1px solid #f0ddd7 !important; background:rgba(255,248,244,.9) !important;
+}
+#gallery .gallery-grid h3 { margin:0 !important; font-family:'Cormorant Garamond',Georgia,serif !important; font-size:clamp(12px,1.5vw,18px) !important; color:#702035 !important; }
+#gallery .gallery-grid > div > div:first-child > span {
+  max-width:50% !important; text-align:center !important; white-space:normal !important;
+  font-size:8px !important; padding:5px 7px !important; line-height:1.2 !important;
+  background:#f9dce0 !important; color:#76233a !important; border:1px solid #f0c4cc !important;
+}
+#gallery .gallery-photo-slide { aspect-ratio:1.12/1 !important; touch-action:pan-x !important; user-select:none; -webkit-user-select:none; cursor:zoom-in; }
+#gallery .gallery-photo-slide img { width:100% !important; height:100% !important; object-fit:cover !important; pointer-events:none !important; -webkit-user-drag:none; }
+#gallery .gallery-grid > div > div:last-child { padding:10px 11px !important; min-height:66px !important; background:rgba(255,250,247,.92) !important; }
+#gallery .gallery-grid > div > div:last-child p { color:#35252a !important; font-size:clamp(10px,1.1vw,13px) !important; line-height:1.35 !important; margin:0 0 8px !important; text-align:center; }
+#gallery .gallery-grid > div > div:last-child button { color:#76233a !important; font-size:10px !important; }
+#gallery .gallery-grid > div > div:last-child a { color:#76233a !important; font-size:10px !important; padding:5px 9px !important; background:#fbe1e3 !important; border:1px solid #eeb7c0 !important; border-radius:999px !important; }
+#gallery #emptyGallery { color:#805d67; }
+#lightbox { z-index:9999 !important; }
+@media (min-width:760px) {
+  #gallery.gallery-showcase { padding-left:24px !important; padding-right:24px !important; }
+  #gallery .gallery-panel { padding:34px 30px 36px !important; }
+  #gallery .gallery-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:18px !important; }
+}
+@media (max-width:420px) {
+  #gallery.gallery-showcase { padding:22px 9px 30px !important; }
+  #gallery .gallery-panel { padding:18px 10px 20px !important; border-radius:25px !important; border-width:4px !important; }
+  #gallery .gallery-grid { gap:9px !important; }
+  #gallery .gallery-grid > div { border-radius:13px !important; }
+  #gallery .gallery-grid > div > div:first-child { padding:8px !important; }
+  #gallery .gallery-grid h3 { font-size:12px !important; }
+  #gallery .gallery-grid > div > div:first-child > span { font-size:7px !important; padding:4px 5px !important; }
+  #gallery .gallery-grid > div > div:last-child { padding:8px !important; }
+  #gallery .gallery-hint { max-width:56%; }
+  #gallery .filter-btn { padding:7px 10px !important; font-size:10px !important; }
+}
+</style>
+
+
+
+<style id="ea-gallery-final-polish">
+/* Galeri Kenangan: refined script title, unified maroon and a narrower layout. */
+#gallery.gallery-showcase {
+  width: min(calc(100% - 32px), 680px) !important;
+  max-width: 680px !important;
+  margin: 0 auto !important;
+  padding: 26px 14px 38px !important;
+  background: #4A0712 !important;
+  background-image: none !important;
+  box-sizing: border-box !important;
+}
+#gallery .gallery-title-wrap h2 {
+  font-family: 'Great Vibes', 'Parisienne', cursive !important;
+  font-weight: 400 !important;
+  font-size: clamp(2.8rem, 6vw, 4.25rem) !important;
+  line-height: 1.12 !important;
+  letter-spacing: .01em !important;
+}
+#gallery .gallery-panel {
+  width: min(100%, 640px) !important;
+  max-width: 640px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#gallery .gallery-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+@media (min-width: 760px) {
+  #gallery.gallery-showcase {
+    width: min(calc(100% - 40px), 680px) !important;
+    max-width: 680px !important;
+  }
+  #gallery .gallery-panel {
+    max-width: 640px !important;
+  }
+  #gallery .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 640px) {
+  #gallery.gallery-showcase {
+    width: calc(100% - 20px) !important;
+    max-width: 680px !important;
+    padding: 22px 8px 30px !important;
+  }
+  #gallery .gallery-panel {
+    width: 100% !important;
+    padding: 15px 9px 18px !important;
+  }
+  #gallery .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+}
+</style>
+
+
+<style id="ea-guest-upload-template">
+/* New guest-memory upload template: rounded rectangle, peach panel, unified maroon exterior */
+#upload.ea-guest-upload-section {
+    width: min(100% - 30px, 900px) !important;
+    max-width: 900px !important;
+    margin: 0 auto !important;
+    padding: 58px 0 76px !important;
+    background: transparent !important;
+    color: #650d25;
+}
+.ea-guest-upload-heading {
+    text-align: center;
+    margin: 0 auto 24px;
+    padding: 0 12px;
+}
+.ea-guest-upload-heading h2 {
+    margin: 0;
+    color: #fff4e9;
+    font-family: 'Great Vibes', 'Parisienne', cursive;
+    font-size: clamp(3rem, 7vw, 5.4rem);
+    font-weight: 400;
+    line-height: 1.08;
+    white-space: nowrap;
+    text-shadow: 0 2px 5px rgba(30,0,8,.18);
+}
+.ea-guest-heading-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    max-width: 460px;
+    margin: 12px auto 0;
+    color: #f4dfc5;
+    font-size: 27px;
+    line-height: 1;
+}
+.ea-guest-heading-ornament span {
+    height: 1.5px;
+    width: min(34%, 150px);
+    background: #e9d5bd;
+}
+.ea-guest-upload-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: clamp(24px, 4vw, 48px);
+    border: 7px double #6b1428;
+    border-radius: 30px;
+    background: linear-gradient(145deg, #ffe9dc 0%, #f9dfd0 100%);
+    box-shadow: 0 18px 42px rgba(20,0,5,.22), inset 0 0 0 1px rgba(212,175,114,.65);
+}
+.ea-guest-upload-card:after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -24px;
+    bottom: -35px;
+    width: clamp(125px, 22vw, 220px);
+    height: clamp(125px, 22vw, 220px);
+    opacity: .12;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 35% 35%, #fff 0 8%, transparent 9%),
+                radial-gradient(ellipse at 65% 55%, #8d1838 0 12%, transparent 13%),
+                radial-gradient(ellipse at 45% 75%, #8d1838 0 10%, transparent 11%);
+    pointer-events: none;
+}
+.ea-guest-upload-intro { position: relative; z-index: 1; }
+.ea-guest-upload-intro > span { color: #a96f7c !important; }
+.ea-guest-upload-intro h3 { color: #650d25 !important; }
+.ea-guest-upload-intro p { color: #936b70 !important; }
+#upload #dropZone {
+    border-color: #bd7d8d !important;
+    border-radius: 20px !important;
+    background: rgba(255, 239, 232, .78) !important;
+    padding: clamp(22px, 4vw, 34px) !important;
+}
+#upload #dropZone:hover { background: #ffede5 !important; }
+#upload #dropZone .w-14 { background: #fff8f2 !important; color: #790f2d !important; border-color: #d5a2aa !important; }
+#upload label { color: #773044 !important; }
+#upload input[type="text"], #upload select {
+    min-height: 52px;
+    border: 1px solid #c28c91 !important;
+    border-radius: 14px !important;
+    background: rgba(255,248,241,.78) !important;
+    color: #5d2632 !important;
+}
+#upload input[type="text"]:focus, #upload select:focus {
+    outline: 2px solid rgba(154,75,95,.22) !important;
+    border-color: #93435a !important;
+}
+#upload #submitBtn {
+    min-height: 58px;
+    border-radius: 17px !important;
+    background: #790f2d !important;
+    color: #fff8ef !important;
+    letter-spacing: .07em;
+}
+#upload #submitBtn:hover { background: #5e0a21 !important; }
+#upload #previewContainer img { border-radius: 12px; }
+@media (max-width: 600px) {
+    #upload.ea-guest-upload-section {
+        width: calc(100% - 22px) !important;
+        padding: 42px 0 56px !important;
+    }
+    .ea-guest-upload-heading { margin-bottom: 18px; }
+    .ea-guest-upload-heading h2 {
+        font-size: clamp(2.45rem, 9vw, 3.5rem);
+        white-space: nowrap;
+        letter-spacing: -.02em;
+    }
+    .ea-guest-upload-card {
+        padding: 22px 17px 28px;
+        border-width: 5px;
+        border-radius: 23px;
+    }
+    #upload #dropZone { padding: 22px 13px !important; }
+    #upload #dropZone p { line-height: 1.55; }
+    #upload .grid.grid-cols-1.md\:grid-cols-2 {
+        grid-template-columns: 1fr !important;
+    }
+}
+@media (max-width: 360px) {
+    .ea-guest-upload-heading h2 { font-size: 2.25rem; }
+}
+</style>
+\n
+<style id="ea-remove-all-legacy-guest-upload-design">
+/* Completely detach the guest-upload section from every legacy arch/card/floral template rule. */
+#upload.ea-guest-upload-section {
+  display:block !important; box-sizing:border-box !important;
+  width:min(calc(100% - 30px), 900px) !important; max-width:900px !important;
+  margin:54px auto 76px !important; padding:0 !important;
+  color:#650d25 !important; background:transparent !important;
+  border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  overflow:visible !important; isolation:isolate !important;
+}
+#upload.ea-guest-upload-section::before,
+#upload.ea-guest-upload-section::after {
+  content:none !important; display:none !important;
+  background:none !important; opacity:0 !important;
+}
+#upload.ea-guest-upload-section > .ea-guest-upload-heading,
+#upload.ea-guest-upload-section > .ea-guest-upload-card {
+  position:relative !important; z-index:2 !important;
+}
+#upload.ea-guest-upload-section > .ea-guest-upload-card {
+  box-sizing:border-box !important; width:100% !important;
+  margin:0 !important; padding:clamp(24px,4vw,48px) !important;
+  background:linear-gradient(145deg,#ffe9dc 0%,#f9dfd0 100%) !important;
+  border:7px double #6b1428 !important; border-radius:30px !important;
+  box-shadow:0 18px 42px rgba(20,0,5,.22),inset 0 0 0 1px rgba(212,175,114,.65) !important;
+  overflow:hidden !important;
+}
+#upload.ea-guest-upload-section > .ea-guest-upload-card::before,
+#upload.ea-guest-upload-section > .ea-guest-upload-card::after {
+  content:none !important; display:none !important; background:none !important;
+}
+/* The peach card is the only panel; remove inherited styles from old direct-child wrappers. */
+#upload.ea-guest-upload-section > div:not(.ea-guest-upload-heading):not(.ea-guest-upload-card) {
+  background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;
+}
+@media(max-width:600px) {
+  #upload.ea-guest-upload-section { width:calc(100% - 22px) !important; margin:40px auto 56px !important; padding:0 !important; }
+  #upload.ea-guest-upload-section > .ea-guest-upload-card { padding:22px 17px 28px !important; border-width:5px !important; border-radius:23px !important; }
+}
+</style>
+
+<style id="ea-guest-upload-final-font-and-size">
+/* Match the supplied calligraphy reference and reduce the guest-upload panel size. */
+#upload.ea-guest-upload-section {
+  width: min(calc(100% - 36px), 780px) !important;
+  max-width: 780px !important;
+  margin: 42px auto 58px !important;
+  padding: 0 !important;
+}
+#upload.ea-guest-upload-section .ea-guest-upload-heading {
+  margin: 0 auto 18px !important;
+  padding: 0 8px !important;
+}
+#upload.ea-guest-upload-section .ea-guest-upload-heading h2 {
+  font-family: 'Great Vibes', cursive !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  font-size: clamp(3.1rem, 6.2vw, 4.65rem) !important;
+  line-height: 1.05 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  color: #fff4e9 !important;
+  text-shadow: none !important;
+}
+#upload.ea-guest-upload-section .ea-guest-upload-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: clamp(22px, 3.2vw, 34px) !important;
+  border-radius: 26px !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 600px) {
+  #upload.ea-guest-upload-section {
+    width: calc(100% - 28px) !important;
+    max-width: 780px !important;
+    margin: 34px auto 46px !important;
+  }
+  #upload.ea-guest-upload-section .ea-guest-upload-heading {
+    margin-bottom: 14px !important;
+  }
+  #upload.ea-guest-upload-section .ea-guest-upload-heading h2 {
+    font-size: clamp(2.35rem, 8.2vw, 3.15rem) !important;
+    white-space: nowrap !important;
+  }
+  #upload.ea-guest-upload-section .ea-guest-upload-card {
+    padding: 20px 16px 24px !important;
+    border-width: 5px !important;
+    border-radius: 22px !important;
+  }
+}
+@media (max-width: 360px) {
+  #upload.ea-guest-upload-section .ea-guest-upload-heading h2 {
+    font-size: 2.15rem !important;
+  }
+}
+</style>
 
 </body>
 </html>
