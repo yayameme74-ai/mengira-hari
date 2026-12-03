@@ -3233,5 +3233,70 @@ nav.sticky::before {
 })();
 </script>
 
+
+<script id="ea-public-gallery-firestore-reader">
+(() => {
+  // Upload code already writes each successful photo into wedding_photos.
+  // This listener loads those records into the public gallery in real time.
+  function startPublicGalleryListener() {
+    if (window.__eaGalleryListenerStarted) return;
+    if (typeof db === 'undefined' || typeof renderGallery !== 'function') {
+      console.error('[Galeri EA] Firebase atau fungsi renderGallery belum tersedia.');
+      return;
+    }
+    window.__eaGalleryListenerStarted = true;
+
+    const emptyState = document.getElementById('emptyGallery');
+    const emptyText = emptyState?.querySelector('p');
+
+    db.collection('wedding_photos').onSnapshot(snapshot => {
+      photos = snapshot.docs.map(doc => {
+        const data = doc.data() || {};
+        return {
+          id: doc.id,
+          url: data.url || data.imageUrl || '',
+          name: data.name || 'Tanpa Nama',
+          category: data.category || 'Tetamu',
+          message: data.message || '',
+          likes: Number(data.likes || 0),
+          createdAt: data.createdAt || data.timestamp || null
+        };
+      }).filter(photo => !!photo.url);
+
+      photos.sort((a, b) => {
+        const toMillis = value => {
+          if (!value) return 0;
+          if (typeof value.toMillis === 'function') return value.toMillis();
+          if (typeof value.toDate === 'function') return value.toDate().getTime();
+          const parsed = new Date(value).getTime();
+          return Number.isFinite(parsed) ? parsed : 0;
+        };
+        return toMillis(b.createdAt) - toMillis(a.createdAt);
+      });
+
+      if (emptyText) {
+        emptyText.textContent = 'Belum ada gambar dalam kategori ini. Jadilah yang pertama muat naik!';
+      }
+      renderGallery();
+      console.info(`[Galeri EA] ${photos.length} gambar dimuatkan daripada Firebase.`);
+    }, error => {
+      console.error('[Galeri EA] Gagal membaca wedding_photos:', error);
+      if (emptyState) {
+        emptyState.classList.remove('hidden');
+        if (emptyText) {
+          emptyText.textContent = 'Galeri tidak dapat dimuatkan. Sila semak sambungan atau kebenaran bacaan Firebase.';
+        }
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startPublicGalleryListener, { once: true });
+  } else {
+    startPublicGalleryListener();
+  }
+})();
+</script>
+
 </body>
 </html>
