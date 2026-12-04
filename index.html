@@ -1958,7 +1958,7 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
             <div class="gallery-sub-ornament" aria-hidden="true"><span></span><b>◆</b><span></span></div>
             <div class="gallery-meta-row">
                 <span><strong id="photoCount">0</strong> gambar dikongsi</span>
-                <span class="gallery-hint">Tekan lama pada gambar untuk paparan besar</span>
+                <span class="gallery-hint">Tekan gambar untuk paparan besar • Leret untuk gambar seterusnya</span>
             </div>
             <div class="gallery-filters">
                 <button onclick="filterPhotos('Semua', this)" class="filter-btn is-active">Semua</button>
@@ -1977,9 +1977,12 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
 
     <!-- Lightbox Modal -->
     <div id="lightbox" class="fixed inset-0 z-50 bg-black/90 hidden flex flex-col items-center justify-center p-4">
-        <button onclick="closeLightbox()" class="absolute top-4 right-4 text-white text-3xl p-2 z-10"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeLightbox()" class="absolute top-4 right-4 text-white text-3xl p-2 z-20" aria-label="Tutup paparan gambar"><i class="fa-solid fa-xmark"></i></button>
+        <button id="lightboxPrev" onclick="moveLightbox(-1)" class="lightbox-nav lightbox-prev" aria-label="Gambar sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
+        <button id="lightboxNext" onclick="moveLightbox(1)" class="lightbox-nav lightbox-next" aria-label="Gambar seterusnya"><i class="fa-solid fa-chevron-right"></i></button>
         <div class="max-w-4xl max-h-[85vh] w-full flex flex-col items-center justify-center">
             <img id="lightboxImg" src="" class="max-h-[70vh] max-w-full object-contain rounded-xl shadow-2xl border border-white/20">
+            <span id="lightboxCounter" class="lightbox-counter"></span>
             <div id="lightboxCaption" class="text-center text-white mt-4 max-w-xl">
                 <span id="lightboxCategory" class="inline-block bg-blush-400 text-white text-[10px] uppercase font-bold px-3 py-0.5 rounded-full mb-1"></span>
                 <p id="lightboxName" class="font-bold text-base text-blush-200"></p>
@@ -2367,122 +2370,122 @@ function formatDateTime(timestamp) {
         timeZone: 'Asia/Kuala_Lumpur'
     });
 }
-        // Fungsi untuk kumpul gambar mengikut nama penghantar
+        // Galeri: enam gambar bagi setiap halaman, mengikut kategori yang dipilih.
+        const GALLERY_PAGE_SIZE = 6;
+        let galleryCurrentPage = 1;
+        let galleryFilteredPhotos = [];
+        let lightboxPhotos = [];
+        let lightboxCurrentIndex = 0;
+
         function renderGallery() {
             const grid = document.getElementById('galleryGrid');
-    
-    // Tapis mengikut kategori terpilih
-            const filteredPhotos = currentFilter === 'Semua' ? photos : photos.filter(p => p.category === currentFilter);
-    
-    // Kumpulkan gambar mengikut 'name' (penghantar)
-            const groupedByUser = {};
-            filteredPhotos.forEach(photo => {
-            const userName = photo.name || 'Tanpa Nama';
-            if (!groupedByUser[userName]) {
-                groupedByUser[userName] = {
-                name: userName,
-                category: photo.category || 'Tetamu',
-                message: photo.message || '',
-                timestamp: formatDateTime(photo.createdAt),
-                items: [] // Simpan senarai gambar & id untuk nama ni
-            };
-        }
-        groupedByUser[userName].items.push({
-            id: photo.id,
-            url: photo.url,
-            likes: photo.likes || 0
-        });
-    });
+            const empty = document.getElementById('emptyGallery');
+            galleryFilteredPhotos = currentFilter === 'Semua'
+                ? photos.slice()
+                : photos.filter(p => p.category === currentFilter);
 
-    const groupKeys = Object.keys(groupedByUser);
-    document.getElementById('photoCount').innerText = filteredPhotos.length;
+            document.getElementById('photoCount').innerText = galleryFilteredPhotos.length;
 
-    if (groupKeys.length === 0) {
-        grid.innerHTML = '';
-        document.getElementById('emptyGallery').classList.remove('hidden');
-        return;
-    }
-    
-    document.getElementById('emptyGallery').classList.add('hidden');
+            const totalPages = Math.max(1, Math.ceil(galleryFilteredPhotos.length / GALLERY_PAGE_SIZE));
+            if (galleryCurrentPage > totalPages) galleryCurrentPage = totalPages;
+            if (galleryCurrentPage < 1) galleryCurrentPage = 1;
 
-    // Paparkan kad gaya Instagram
-    grid.innerHTML = groupKeys.map(key => {
-        const group = groupedByUser[key];
-        const isMultiple = group.items.length > 1;
+            if (!galleryFilteredPhotos.length) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                renderGalleryPagination(0, 0);
+                return;
+            }
 
-        // Render senarai gambar secara melintang (swipe)
-        const imagesHtml = group.items.map((item, idx) => `
-            <div class="gallery-photo-slide w-full flex-shrink-0 relative aspect-square bg-blush-50 cursor-zoom-in"
-                 onpointerdown="startGalleryPress(event, '${item.id}')"
-                 onpointerup="cancelGalleryPress()"
-                 onpointerleave="cancelGalleryPress()"
-                 onpointercancel="cancelGalleryPress()"
-                 oncontextmenu="return false;">
-                <img src="${item.url}" class="w-full h-full object-cover">
-                ${isMultiple ? `
-                    <span class="absolute top-3 right-3 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">
-                        ${idx + 1}/${group.items.length}
-                    </span>
-                ` : ''}
-            </div>
-        `).join('');
+            empty.classList.add('hidden');
+            const startIndex = (galleryCurrentPage - 1) * GALLERY_PAGE_SIZE;
+            const pagePhotos = galleryFilteredPhotos.slice(startIndex, startIndex + GALLERY_PAGE_SIZE);
 
-        // Render titik indikator (dots) jika lebih dari 1 gambar
-        const dotsHtml = isMultiple ? `
-            <div class="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 pointer-events-none z-10">
-                ${group.items.map((_, idx) => `
-                    <span class="dot-indicator-${group.name.replace(/\s+/g, '')} w-1.5 h-1.5 rounded-full transition-all duration-300${idx === 0 ? 'bg-white w-3' : 'bg-white/50'}"></span>
-                `).join('')}
-            </div>
-        ` : '';
+            grid.innerHTML = pagePhotos.map((photo, localIndex) => {
+                const absoluteIndex = startIndex + localIndex;
+                const id = String(photo.id || '');
+                const url = escapeHtml(String(photo.url || ''));
+                const name = escapeHtml(String(photo.name || 'Tanpa Nama'));
+                const category = escapeHtml(String(photo.category || 'Tetamu'));
+                const message = escapeHtml(String(photo.message || ''));
+                const likes = Number(photo.likes || 0);
+                const timestamp = escapeHtml(formatDateTime(photo.createdAt));
 
-        // Ambil jumlah suka (likes) dari gambar pertama atau terkumpul
-        const totalLikes = group.items.reduce((sum, item) => sum + item.likes, 0);
-        const primaryId = group.items[0].id;
-        const primaryUrl = group.items[0].url;
-
-        return `
-            <div class="bg-white/95 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition duration-300 border border-blush-200 flex flex-col group">
-                <!-- Header Kad: Nama & Kategori -->
-                <div class="p-3.5 flex items-center justify-between border-b border-blush-100">
-                    <div class="min-w-0 flex-1">
-                        <h3 class="font-bold text-rosewood text-sm truncate">${escapeHtml(group.name)}</h3>
-                        <span class="text-[9px] text-dusty-400">${group.timestamp}</span>
-                    </div>
-                    <span class="bg-blush-50 text-blush-500 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-blush-200">
-                        ${group.category}
-                    </span>
-                </div>
-
-                <!-- Bahagian Gambar Swipe ala Instagram -->
-                <div class="relative overflow-hidden bg-black">
-                    <div id="slider-${group.name.replace(/\s+/g, '')}" 
-                         class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth"
-                         onscroll="updateDots(this, '${group.name.replace(/\s+/g, '')}', ${group.items.length})">
-                        ${imagesHtml}
-                    </div>
-                    ${dotsHtml}
-                </div>
-
-                <!-- Bahagian Kapsyen & Butang Suka/Simpan -->
-                <div class="p-4 flex-1 flex flex-col justify-between">
-                    <div>
-                        <p class="text-xs text-dusty-600 italic mb-3">"${escapeHtml(group.message)}"</p>
-                    </div>
-                    <div class="flex items-center justify-between border-t border-blush-100 pt-3 mt-auto text-xs">
-                        <button onclick="likePhoto('${primaryId}', ${group.items[0].likes})" class="flex items-center gap-1.5 text-dusty-500 hover:text-[#6F2035] transition">
-                            <i class="fa-solid fa-heart ${totalLikes > 0 ? 'text-[#6F2035]' : 'text-gray-300'}"></i>
-                            <span class="font-medium">${totalLikes} Suka</span>
+                return `
+                    <article class="gallery-single-photo bg-white/95 rounded-2xl overflow-hidden shadow-sm border border-blush-200 flex flex-col">
+                        <div class="p-3.5 flex items-center justify-between border-b border-blush-100 gap-2">
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-bold text-rosewood text-sm truncate">${name}</h3>
+                                <span class="text-[9px] text-dusty-400">${timestamp}</span>
+                            </div>
+                            <span class="bg-blush-50 text-blush-500 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-blush-200">${category}</span>
+                        </div>
+                        <button type="button" class="gallery-photo-open relative block w-full aspect-square overflow-hidden bg-blush-50 cursor-zoom-in"
+                                onclick="openLightbox('${id.replace(/'/g, "\\'")}')"
+                                aria-label="Besarkan gambar daripada ${name}">
+                            <img src="${url}" alt="Gambar dikongsi oleh ${name}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.03]">
+                            <span class="absolute bottom-2 right-2 rounded-full bg-black/55 text-white text-[10px] px-2 py-1">${absoluteIndex + 1} / ${galleryFilteredPhotos.length}</span>
                         </button>
-                        <a href="${primaryUrl}" download class="text-blush-500 hover:text-blush-600 font-semibold flex items-center gap-1 bg-blush-50 hover:bg-blush-100 px-3 py-1 rounded-lg border border-blush-200 transition text-[11px]">
-                            <i class="fa-solid fa-download"></i> Simpan
-                        </a>
-                    </div>
+                        <div class="p-3.5 flex-1 flex flex-col justify-between">
+                            <p class="text-xs text-dusty-600 italic mb-3 min-h-[1.1rem]">${message ? `“${message}”` : '&nbsp;'}</p>
+                            <div class="flex items-center justify-between border-t border-blush-100 pt-3 mt-auto text-xs gap-2">
+                                <button onclick="likePhoto('${id.replace(/'/g, "\\'")}', ${likes})" class="flex items-center gap-1.5 text-dusty-500 hover:text-[#6F2035] transition">
+                                    <i class="fa-solid fa-heart ${likes > 0 ? 'text-[#6F2035]' : 'text-gray-300'}"></i>
+                                    <span class="font-medium">${likes} Suka</span>
+                                </button>
+                                <a href="${url}" download class="text-blush-500 hover:text-blush-600 font-semibold flex items-center gap-1 bg-blush-50 hover:bg-blush-100 px-3 py-1 rounded-lg border border-blush-200 transition text-[11px]">
+                                    <i class="fa-solid fa-download"></i> Simpan
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            renderGalleryPagination(galleryFilteredPhotos.length, totalPages);
+        }
+
+        function renderGalleryPagination(totalItems, totalPages) {
+            let pager = document.getElementById('galleryPagination');
+            if (!pager) {
+                pager = document.createElement('div');
+                pager.id = 'galleryPagination';
+                pager.className = 'gallery-pagination';
+                const grid = document.getElementById('galleryGrid');
+                grid.insertAdjacentElement('afterend', pager);
+            }
+
+            if (!totalItems) {
+                pager.innerHTML = '';
+                pager.classList.add('hidden');
+                return;
+            }
+
+            const firstItem = (galleryCurrentPage - 1) * GALLERY_PAGE_SIZE + 1;
+            const lastItem = Math.min(galleryCurrentPage * GALLERY_PAGE_SIZE, totalItems);
+            pager.classList.remove('hidden');
+            pager.innerHTML = `
+                <span class="gallery-page-summary">Gambar ${firstItem}–${lastItem} daripada ${totalItems}</span>
+                <div class="gallery-page-controls">
+                    <button type="button" onclick="changeGalleryPage(-1)" ${galleryCurrentPage === 1 ? 'disabled' : ''} aria-label="Halaman sebelumnya">
+                        <i class="fa-solid fa-chevron-left"></i> Sebelum
+                    </button>
+                    <span>Halaman ${galleryCurrentPage} / ${totalPages}</span>
+                    <button type="button" onclick="changeGalleryPage(1)" ${galleryCurrentPage === totalPages ? 'disabled' : ''} aria-label="Halaman seterusnya">
+                        Seterusnya <i class="fa-solid fa-chevron-right"></i>
+                    </button>
                 </div>
-            </div>
-        `;
-    }).join('');
-}
+            `;
+        }
+
+        function changeGalleryPage(direction) {
+            const totalPages = Math.max(1, Math.ceil(galleryFilteredPhotos.length / GALLERY_PAGE_SIZE));
+            const nextPage = galleryCurrentPage + direction;
+            if (nextPage < 1 || nextPage > totalPages) return;
+            galleryCurrentPage = nextPage;
+            renderGallery();
+            document.getElementById('galleryGrid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
 
 // Fungsi untuk mengemas kini titik indikator (dots) semasa pengguna swipe gambar ke tepi
 function updateDots(sliderElement, groupKey, totalItems) {
@@ -2521,6 +2524,7 @@ function updateDots(sliderElement, groupKey, totalItems) {
 
         function filterPhotos(category, button) {
             currentFilter = category;
+            galleryCurrentPage = 1;
             document.querySelectorAll('#gallery .filter-btn').forEach(btn => btn.classList.remove('is-active'));
             if (button) button.classList.add('is-active');
             renderGallery();
@@ -2558,19 +2562,71 @@ function updateDots(sliderElement, groupKey, totalItems) {
         }
 
         function openLightbox(id) {
-            const photo = photos.find(p => p.id === id);
-            if (!photo) return;
-            document.getElementById('lightboxImg').src = photo.url;
-            document.getElementById('lightboxCategory').innerText = photo.category || 'Tetamu';
-            document.getElementById('lightboxName').innerText = photo.name;
-            document.getElementById('lightboxMsg').innerText = `"${photo.message}"`;
-            document.getElementById('lightboxLikesCount').innerText = photo.likes || 0;
-            document.getElementById('lightboxDownloadBtn').href = photo.url;
-            document.getElementById('lightboxLikeBtn').onclick = () => likePhoto(photo.id, photo.likes || 0);
+            // Viewer navigates through every uploaded photo, including photos on other pages/categories.
+            lightboxPhotos = photos.slice();
+            lightboxCurrentIndex = lightboxPhotos.findIndex(p => p.id === id);
+            if (lightboxCurrentIndex < 0) {
+                lightboxPhotos = photos.slice();
+                lightboxCurrentIndex = lightboxPhotos.findIndex(p => p.id === id);
+            }
+            if (lightboxCurrentIndex < 0) return;
+            updateLightbox();
             document.getElementById('lightbox').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
         }
 
-        function closeLightbox() { document.getElementById('lightbox').classList.add('hidden'); }
+        function updateLightbox() {
+            const photo = lightboxPhotos[lightboxCurrentIndex];
+            if (!photo) return;
+            document.getElementById('lightboxImg').src = photo.url || '';
+            document.getElementById('lightboxCategory').innerText = photo.category || 'Tetamu';
+            document.getElementById('lightboxName').innerText = photo.name || 'Tanpa Nama';
+            document.getElementById('lightboxMsg').innerText = photo.message ? `"${photo.message}"` : '';
+            document.getElementById('lightboxLikesCount').innerText = photo.likes || 0;
+            document.getElementById('lightboxDownloadBtn').href = photo.url || '#';
+            document.getElementById('lightboxLikeBtn').onclick = () => likePhoto(photo.id, photo.likes || 0);
+            const counter = document.getElementById('lightboxCounter');
+            if (counter) counter.innerText = `${lightboxCurrentIndex + 1} / ${lightboxPhotos.length}`;
+            const previous = document.getElementById('lightboxPrev');
+            const next = document.getElementById('lightboxNext');
+            if (previous) previous.disabled = lightboxPhotos.length < 2;
+            if (next) next.disabled = lightboxPhotos.length < 2;
+        }
+
+        function moveLightbox(direction) {
+            if (lightboxPhotos.length < 2) return;
+            lightboxCurrentIndex = (lightboxCurrentIndex + direction + lightboxPhotos.length) % lightboxPhotos.length;
+            updateLightbox();
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        // Keyboard navigation for desktop; touch swipe navigation for phones.
+        document.addEventListener('keydown', event => {
+            const lightbox = document.getElementById('lightbox');
+            if (!lightbox || lightbox.classList.contains('hidden')) return;
+            if (event.key === 'Escape') closeLightbox();
+            if (event.key === 'ArrowLeft') moveLightbox(-1);
+            if (event.key === 'ArrowRight') moveLightbox(1);
+        });
+
+        let lightboxTouchStartX = null;
+        const lightboxElement = document.getElementById('lightbox');
+        if (lightboxElement) {
+            lightboxElement.addEventListener('touchstart', event => {
+                lightboxTouchStartX = event.changedTouches?.[0]?.clientX ?? null;
+            }, { passive: true });
+            lightboxElement.addEventListener('touchend', event => {
+                if (lightboxTouchStartX === null) return;
+                const endX = event.changedTouches?.[0]?.clientX;
+                const delta = endX - lightboxTouchStartX;
+                if (Math.abs(delta) > 55) moveLightbox(delta < 0 ? 1 : -1);
+                lightboxTouchStartX = null;
+            }, { passive: true });
+        }
 
         function showToast(message) {
             const toast = document.getElementById('toast');
@@ -3836,6 +3892,156 @@ nav.sticky::before {
     height: 178px !important;
     right: -8px !important;
     bottom: -20px !important;
+  }
+}
+</style>
+
+
+<style id="ea-gallery-pagination-lightbox-v1">
+#gallery .gallery-pagination {
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  margin:24px auto 4px; color:#76233a; font-size:12px;
+}
+#gallery .gallery-page-controls {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px;
+}
+#gallery .gallery-page-controls button {
+  display:inline-flex; align-items:center; gap:7px; border:1px solid #d7a6ad;
+  background:#fff4ef; color:#76233a; border-radius:999px; padding:9px 14px;
+  font-size:12px; font-weight:600; transition:all .2s ease;
+}
+#gallery .gallery-page-controls button:disabled {
+  opacity:.35; cursor:not-allowed;
+}
+#gallery .gallery-page-controls button:not(:disabled):hover {
+  background:#790f2d; color:#fff8ef; border-color:#790f2d;
+}
+#gallery .gallery-page-controls > span { font-weight:600; white-space:nowrap; }
+#gallery .gallery-single-photo { min-width:0; }
+#gallery .gallery-photo-open { border:0; padding:0; touch-action:pan-y; }
+#gallery .gallery-photo-open img { display:block; }
+#lightbox .lightbox-nav {
+  position:absolute; top:45%; transform:translateY(-50%); z-index:15;
+  width:46px; height:46px; display:flex; align-items:center; justify-content:center;
+  border:1px solid rgba(255,255,255,.35); border-radius:50%;
+  background:rgba(255,255,255,.14); color:#fff; font-size:18px;
+  backdrop-filter:blur(8px);
+}
+#lightbox .lightbox-prev { left:clamp(10px,3vw,34px); }
+#lightbox .lightbox-next { right:clamp(10px,3vw,34px); }
+#lightbox .lightbox-nav:disabled { opacity:.3; cursor:not-allowed; }
+#lightbox .lightbox-counter {
+  color:rgba(255,255,255,.8); font-size:11px; margin-top:10px;
+}
+@media (max-width:600px) {
+  #gallery .gallery-pagination { margin-top:18px; }
+  #gallery .gallery-page-controls { gap:7px; }
+  #gallery .gallery-page-controls button { padding:8px 10px; font-size:11px; }
+  #lightbox { padding:14px 8px !important; }
+  #lightbox .lightbox-nav { width:36px; height:36px; font-size:14px; top:40%; }
+  #lightbox .lightbox-prev { left:7px; }
+  #lightbox .lightbox-next { right:7px; }
+  #lightbox #lightboxImg { max-height:62vh !important; max-width:88vw !important; }
+}
+</style>
+
+
+<style id="ea-gallery-six-square-thumbnails">
+/* Keep six items per page, but return to compact square gallery thumbnails. */
+#gallery #galleryGrid.gallery-grid {
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:12px !important;
+  align-items:start !important;
+}
+#gallery #galleryGrid .gallery-single-photo {
+  min-width:0 !important;
+  border-radius:14px !important;
+  overflow:hidden !important;
+  box-shadow:0 3px 10px rgba(60,0,18,.12) !important;
+}
+#gallery #galleryGrid .gallery-single-photo > div:first-child {
+  min-height:0 !important;
+  padding:7px 8px !important;
+  gap:5px !important;
+}
+#gallery #galleryGrid .gallery-single-photo h3 {
+  font-size:12px !important;
+  line-height:1.2 !important;
+}
+#gallery #galleryGrid .gallery-single-photo > div:first-child span {
+  font-size:8px !important;
+  padding:3px 6px !important;
+}
+#gallery #galleryGrid .gallery-photo-open {
+  display:block !important;
+  width:100% !important;
+  aspect-ratio:1 / 1 !important;
+  height:auto !important;
+  max-height:none !important;
+  overflow:hidden !important;
+}
+#gallery #galleryGrid .gallery-photo-open img {
+  width:100% !important;
+  height:100% !important;
+  aspect-ratio:1 / 1 !important;
+  object-fit:cover !important;
+}
+#gallery #galleryGrid .gallery-single-photo > div:last-child {
+  padding:7px 8px !important;
+}
+#gallery #galleryGrid .gallery-single-photo > div:last-child p {
+  font-size:10px !important;
+  line-height:1.3 !important;
+  margin-bottom:6px !important;
+  min-height:0 !important;
+}
+#gallery #galleryGrid .gallery-single-photo > div:last-child .text-xs {
+  font-size:10px !important;
+}
+#gallery #galleryGrid .gallery-single-photo > div:last-child a {
+  padding:4px 7px !important;
+  font-size:9px !important;
+}
+@media (max-width:640px) {
+  #gallery #galleryGrid.gallery-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:9px !important;
+  }
+  #gallery #galleryGrid .gallery-single-photo {
+    border-radius:12px !important;
+  }
+  #gallery #galleryGrid .gallery-single-photo > div:first-child {
+    padding:6px 7px !important;
+  }
+  #gallery #galleryGrid .gallery-single-photo h3 {
+    font-size:11px !important;
+  }
+  #gallery #galleryGrid .gallery-single-photo > div:first-child span {
+    font-size:7px !important;
+    max-width:48% !important;
+  }
+  #gallery #galleryGrid .gallery-single-photo > div:last-child {
+    padding:6px 7px !important;
+  }
+  #gallery #galleryGrid .gallery-single-photo > div:last-child p {
+    font-size:9px !important;
+  }
+}
+</style>
+
+
+<style id="ea-gallery-fixed-two-columns">
+#gallery #galleryGrid.gallery-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: start !important;
+}
+@media (max-width: 640px) {
+  #gallery #galleryGrid.gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
   }
 }
 </style>
