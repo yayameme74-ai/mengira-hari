@@ -1838,7 +1838,9 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
                 
             <div class="font-serif-cormorant italic text-sm md:text-base text-dusty-600 space-y-3 leading-relaxed">
                 <p>"Ya Allah Ya Tuhan Kami, Engkau berkatilah majlis ini dan satukanlah hati</p>
-                <p><strong>Nur Shahira Erna & Muhamad Aiman Mustaqim </strong></p>
+                <p><strong>Nur Shahira Erna </strong></p>
+                <p><strong> & </strong></p>
+                <p><strong> Muhamad Aiman Mustaqim </strong></p>
                 <p>Seperti Engkau satukan hati Adam dan Hawa, Yusof dan Zulaikha dan seperti Engkau satukan hati Muhammad S.A.W. dan Siti Khadijah.</p>
                 <p>Satukanlah hati kedua mempelai ini dengan iman, keyakinan dan tawakal kepadaMu.</p>
                 <p>Semoga kehidupan mereka dipenuhi Al-Mawwadah dan Al-Rahmah di dunia dan akhirat."</p>
@@ -4045,6 +4047,51 @@ nav.sticky::before {
   }
 }
 </style>
+
+<script id="ea-public-wishes-firestore-reader">
+(() => {
+  // Load guest wishes from Firestore and keep the public list updated in real time.
+  function startWishesListener() {
+    if (window.__eaWishesListenerStarted) return;
+    if (typeof db === 'undefined' || typeof renderWishes !== 'function') {
+      console.error('[Ucapan EA] Firebase atau fungsi renderWishes belum tersedia.');
+      return;
+    }
+
+    window.__eaWishesListenerStarted = true;
+    const wishesList = document.getElementById('wishesList');
+
+    db.collection('wedding_wishes')
+      .orderBy('createdAt', 'desc')
+      .onSnapshot(snapshot => {
+        wishes = snapshot.docs.map(doc => {
+          const data = doc.data() || {};
+          return {
+            id: doc.id,
+            name: data.name || 'Tetamu',
+            count: data.count || '',
+            text: data.text || '',
+            createdAt: data.createdAt || null
+          };
+        });
+
+        renderWishes();
+        console.info(`[Ucapan EA] ${wishes.length} ucapan dimuatkan daripada Firebase.`);
+      }, error => {
+        console.error('[Ucapan EA] Gagal membaca wedding_wishes:', error);
+        if (wishesList) {
+          wishesList.innerHTML = '<p class="text-center text-xs text-dusty-400 py-4">Senarai ucapan tidak dapat dimuatkan. Sila cuba lagi kemudian.</p>';
+        }
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startWishesListener, { once: true });
+  } else {
+    startWishesListener();
+  }
+})();
+</script>
 
 </body>
 </html>
