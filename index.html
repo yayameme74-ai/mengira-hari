@@ -1759,6 +1759,50 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
 </style>
 
 <meta name="referrer" content="strict-origin-when-cross-origin">
+
+<style id="ea-titipan-spacing-font-fix">
+/* Rapatkan senarai ucapan ke bawah butang hantar dan besarkan teks kad ucapan. */
+#rsvp .ea-titipan-list-area {
+  top: 62.5% !important;
+  height: 31.5% !important;
+}
+#rsvp .ea-titipan-list-area h3 {
+  margin-bottom: 4px !important;
+  padding-bottom: 3px !important;
+}
+#rsvp .ea-titipan-wishes {
+  gap: 5px !important;
+}
+#rsvp .ea-titipan-wishes > div {
+  padding: 7px 9px !important;
+}
+#rsvp .ea-titipan-wishes h4 {
+  font-size: clamp(12px, 1.7vw, 15px) !important;
+  line-height: 1.25 !important;
+}
+#rsvp .ea-titipan-wishes p {
+  /* Ucapan = 1.5x saiz nama tetamu; saiz nama kekal. */
+  font-size: calc(clamp(12px, 1.7vw, 15px) * 1.5) !important;
+  line-height: 1.35 !important;
+}
+#rsvp .ea-titipan-wishes [class~="text-[10px]"] {
+  font-size: 10px !important;
+}
+@media (max-width: 560px) {
+  #rsvp .ea-titipan-list-area {
+    top: 62.5% !important;
+    height: 31.5% !important;
+  }
+  #rsvp .ea-titipan-wishes h4 {
+    font-size: clamp(11px, 3vw, 13px) !important;
+  }
+  #rsvp .ea-titipan-wishes p {
+    font-size: calc(clamp(11px, 3vw, 13px) * 1.5) !important;
+    line-height: 1.35 !important;
+  }
+}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-blush-200 selection:text-rosewood relative overflow-x-hidden">
 
@@ -1831,7 +1875,7 @@ html, body, body::before, body::after { background-color:#4A0612 !important; bac
         <div class="prayer-arch-card">
           <div class="prayer-arch-content space-y-4">
             <div class="text-center my-4">
-                <p class="font-serif-cormorant text-2xl md:text-3xl text-rosewood tracking-wide drop-shadow-sm">
+                <p class="font-['Amiri'] text-3xl md:text-4xl text-rosewood tracking-wide drop-shadow-sm">
                     بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                 </p>
             </div>
