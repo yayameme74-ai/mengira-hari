@@ -4802,5 +4802,16 @@ html body #rsvp.ea-titipan-template::before,html body #rsvp.ea-titipan-template:
 <style id="ea-titipan-seamless-background">
 html body #rsvp.ea-titipan-template { background: transparent !important; background-color: transparent !important; background-image: none !important; box-shadow: none !important; }
 </style>
+<style id="ea-six-wishes-compact">
+html body #rsvp.ea-titipan-template {padding-bottom:6cqw!important;}
+html body #rsvp .ea-titipan-list-area {height:auto!important;min-height:0!important;max-height:none!important;padding-bottom:2cqw!important;overflow:visible!important;}
+html body #rsvp .ea-titipan-wishes {height:auto!important;max-height:var(--ea-six-height,470px)!important;min-height:0!important;flex:0 0 auto!important;overflow-y:auto!important;}
+html body #rsvp .ea-titipan-wishes > div {flex:0 0 auto!important;}
+</style>
+<script>
+(()=>{const list=document.getElementById('wishesList');if(!list)return;
+let frame;const measure=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const cards=Array.from(list.children).filter(el=>el.tagName==='DIV');if(cards.length>6){const a=cards[0].getBoundingClientRect(),b=cards[5].getBoundingClientRect();const h=Math.ceil(b.bottom-a.top);if(h>0)list.style.setProperty('--ea-six-height',h+'px');}else{list.style.setProperty('--ea-six-height','none');}});};
+new MutationObserver(measure).observe(list,{childList:true,subtree:true,characterData:true});window.addEventListener('resize',measure);window.addEventListener('load',measure);if(document.fonts)document.fonts.ready.then(measure);measure();})();
+</script>
 </body>
 </html>
